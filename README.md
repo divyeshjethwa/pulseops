@@ -213,7 +213,7 @@ PulseOps is under active development. Before you rely on it, know that:
 
 - **There's no authentication yet.** Adding, pausing, and resuming monitors from the dashboard is only enabled in development mode, and the release API is protected by a shared token. Keep a production instance read-only, or put it behind your own access control.
 - **Email alerts send only to the Resend test inbox.** In `smtp` mode, alerts are only delivered when `ALERT_EMAIL` is `delivered@resend.dev`. To send alerts to your own inbox, change that guard in `scripts/notification-worker.mjs` and `netlify/functions/process-notifications.mjs`.
-- **The Netlify mode is tuned for free tiers.** It checks every 15 minutes, checks the first 2 active monitors, and only checks hosts listed in `PULSEOPS_ALLOWED_HOSTS`. For more monitors or faster checks, raise the limit in `netlify/functions/monitor-sites.mjs`, or use self-hosted mode.
+- **The Netlify mode is tuned for free tiers.** It checks every 15 minutes, checks the first 4 active monitors, and only checks hosts listed in `PULSEOPS_ALLOWED_HOSTS`. For more monitors or faster checks, raise the limit in `netlify/functions/monitor-sites.mjs`, or use self-hosted mode.
 - **Only default ports are supported.** URLs on custom ports are rejected.
 
 ## Contributing

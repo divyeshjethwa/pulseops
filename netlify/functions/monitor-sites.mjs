@@ -36,13 +36,13 @@ export default async function handler() {
   });
 
   try {
-    // Keep the initial free-tier demo small
+    // Cap checks per run to stay within free-tier function limits
     const { rows: monitors } = await pool.query(`
       SELECT id, url
       FROM monitors
       WHERE is_active = TRUE
       ORDER BY created_at
-      LIMIT 2
+      LIMIT 4
     `);
 
     for (const monitor of monitors) {

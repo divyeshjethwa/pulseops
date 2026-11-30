@@ -2,6 +2,7 @@
 import pool from "@/lib/db";
 import { validateMonitorUrl } from "../../../../scripts/url-safety.mjs";
 import { scheduleMonitor } from "@/lib/monitor-scheduler";
+import { isMonitorIcon, type MonitorIconName } from "@/lib/monitor-icons";
 
 export async function POST(request: Request) {
 
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
 
 
   let url: string;
+  let name: string | null = null;
+  let icon: MonitorIconName = "globe";
 
   // 1. Validate the request
   try {
@@ -24,6 +27,35 @@ export async function POST(request: Request) {
         { error: "A website URL is required" },
         { status: 400 }
       );
+    }
+
+    if (body.name !== undefined && body.name !== null) {
+      const trimmed =
+        typeof body.name === "string" ? body.name.trim() : "";
+
+      if (
+        trimmed.length < 1 ||
+        trimmed.length > 60 ||
+        /[\x00-\x1F\x7F]/.test(trimmed)
+      ) {
+        return Response.json(
+          { error: "Name must be 1 to 60 characters" },
+          { status: 400 }
+        );
+      }
+
+      name = trimmed;
+    }
+
+    if (body.icon !== undefined) {
+      if (!isMonitorIcon(body.icon)) {
+        return Response.json(
+          { error: "Unknown icon" },
+          { status: 400 }
+        );
+      }
+
+      icon = body.icon;
     }
 
     url = validateMonitorUrl(body.url.trim());
@@ -38,11 +70,11 @@ export async function POST(request: Request) {
   // 2. Save the monitor
   try {
     const result = await pool.query(
-      `INSERT INTO monitors (url)
-       VALUES ($1)
+      `INSERT INTO monitors (url, name, icon)
+       VALUES ($1, $2, $3)
        ON CONFLICT (url) DO NOTHING
        RETURNING *`,
-      [url]
+      [url, name, icon]
     );
 
     // 3. Handle duplicate URLs

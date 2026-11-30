@@ -129,6 +129,10 @@ CREATE TABLE public.monitors (
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     response_time_threshold_ms integer DEFAULT 1000 NOT NULL,
+    name text,
+    icon text DEFAULT 'globe'::text NOT NULL,
+    CONSTRAINT monitors_name_check CHECK (((name IS NULL) OR ((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))),
+    CONSTRAINT monitors_icon_check CHECK ((icon = ANY (ARRAY['globe'::text, 'layers'::text, 'apple'::text, 'server'::text, 'code'::text, 'shopping-cart'::text, 'book-open'::text, 'smartphone'::text, 'database'::text, 'cloud'::text, 'rocket'::text, 'zap'::text]))),
     CONSTRAINT monitors_response_time_threshold_ms_check CHECK (((response_time_threshold_ms >= 100) AND (response_time_threshold_ms <= 30000)))
 );
 
